@@ -28,30 +28,53 @@ class NvidiaProviderSettings {
 	 *
 	 * @var string
 	 */
-	private const DEFAULT_TEXT_GENERATION_MODEL = 'nvidia/nemotron-3-super-120b-a12b';
+	private const DEFAULT_TEXT_GENERATION_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b';
 
 	/**
-	 * Legacy default text generation model ID replaced by the 1.4.0 migration.
+	 * Default image generation model ID.
 	 *
-	 * @since 1.4.0
+	 * @since 1.5.0
 	 *
 	 * @var string
 	 */
-	private const LEGACY_DEFAULT_TEXT_GENERATION_MODEL = 'nvidia/llama-3.3-nemotron-super-49b-v1';
+	private const DEFAULT_IMAGE_GENERATION_MODEL = 'black-forest-labs/flux-3-image-klein';
+
+	/**
+	 * Legacy default text generation model IDs replaced by the migration.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @var list<string>
+	 */
+	private const LEGACY_DEFAULT_TEXT_GENERATION_MODELS = array(
+		'nvidia/llama-3.3-nemotron-super-49b-v1',
+		'nvidia/nemotron-3-super-120b-a12b',
+	);
+
+	/**
+	 * Legacy default image generation model IDs replaced by the migration.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @var list<string>
+	 */
+	private const LEGACY_DEFAULT_IMAGE_GENERATION_MODELS = array(
+		'google/diffusiongemma-26b-a4b-it',
+	);
 
 	/**
 	 * Registers the plugin settings with WordPress.
 	 *
-	 * The legacy default text model migration runs before the setting is
-	 * registered so the raw saved array is migrated before the sanitize
-	 * callback can reshape unrelated values.
+	 * The legacy default model migration runs before the setting is registered
+	 * so the raw saved array is migrated before the sanitize callback can
+	 * reshape unrelated values.
 	 *
 	 * @since 1.2.0
 	 *
 	 * @return void
 	 */
 	public static function register(): void {
-		self::migrateLegacyDefaultTextGenerationModel();
+		self::migrate();
 
 		register_setting(
 			self::OPTION_GROUP,
@@ -65,18 +88,22 @@ class NvidiaProviderSettings {
 	}
 
 	/**
-	 * Migrates the legacy default text generation model to the current default.
+	 * Migrates legacy default text and image generation models.
 	 *
-	 * Only the saved text model is replaced, and only when it still equals the
-	 * legacy default. All other saved values, including a user-selected text
-	 * model or the image generation model, are left untouched. After the first
-	 * run the saved value equals the new default, so later runs are no-ops.
+	 * Only saved values that exactly equal a legacy default are replaced.
+	 * User-selected values and empty values are left untouched. After the
+	 * first run the saved values equal the current defaults, so later runs are
+	 * no-ops.
 	 *
-	 * @since 1.4.0
+	 * This method is safe to call outside the WordPress admin, including on
+	 * frontend requests, so an end-of-life default does not linger until an
+	 * admin visit.
+	 *
+	 * @since 1.5.0
 	 *
 	 * @return void
 	 */
-	private static function migrateLegacyDefaultTextGenerationModel(): void {
+	public static function migrate(): void {
 		if ( ! function_exists( 'get_option' ) || ! function_exists( 'update_option' ) ) {
 			return;
 		}
@@ -86,13 +113,29 @@ class NvidiaProviderSettings {
 			return;
 		}
 
-		if ( ( $settings[ self::KEY_DEFAULT_TEXT_GENERATION_MODEL ] ?? null ) !== self::LEGACY_DEFAULT_TEXT_GENERATION_MODEL ) {
-			return;
+		$changed = false;
+
+		$textModel = $settings[ self::KEY_DEFAULT_TEXT_GENERATION_MODEL ] ?? null;
+		if (
+			is_string( $textModel ) &&
+			in_array( $textModel, self::LEGACY_DEFAULT_TEXT_GENERATION_MODELS, true )
+		) {
+			$settings[ self::KEY_DEFAULT_TEXT_GENERATION_MODEL ] = self::DEFAULT_TEXT_GENERATION_MODEL;
+			$changed = true;
 		}
 
-		$settings[ self::KEY_DEFAULT_TEXT_GENERATION_MODEL ] = self::DEFAULT_TEXT_GENERATION_MODEL;
+		$imageModel = $settings[ self::KEY_DEFAULT_IMAGE_GENERATION_MODEL ] ?? null;
+		if (
+			is_string( $imageModel ) &&
+			in_array( $imageModel, self::LEGACY_DEFAULT_IMAGE_GENERATION_MODELS, true )
+		) {
+			$settings[ self::KEY_DEFAULT_IMAGE_GENERATION_MODEL ] = self::DEFAULT_IMAGE_GENERATION_MODEL;
+			$changed = true;
+		}
 
-		update_option( self::OPTION_NAME, $settings );
+		if ( $changed ) {
+			update_option( self::OPTION_NAME, $settings );
+		}
 	}
 
 	/**
@@ -160,7 +203,7 @@ class NvidiaProviderSettings {
 	public static function getDefaultSettings(): array {
 		return array(
 			self::KEY_DEFAULT_TEXT_GENERATION_MODEL  => self::DEFAULT_TEXT_GENERATION_MODEL,
-			self::KEY_DEFAULT_IMAGE_GENERATION_MODEL => '',
+			self::KEY_DEFAULT_IMAGE_GENERATION_MODEL => self::DEFAULT_IMAGE_GENERATION_MODEL,
 		);
 	}
 

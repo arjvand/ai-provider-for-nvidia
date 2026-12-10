@@ -2,8 +2,8 @@
 Contributors: arjvand
 Tags: ai, nvidia, nim, artificial-intelligence, connector
 Requires at least: 6.9
-Tested up to: 7.1
-Stable tag: 1.4.0
+Tested up to: 7.2
+Stable tag: 1.5.0
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,38 +12,38 @@ NVIDIA NIM provider for the WordPress AI Client — text, image, vision, embeddi
 
 == Description ==
 
-This plugin integrates NVIDIA's NIM (NVIDIA Inference Microservices) with the WordPress AI Client, enabling your site to use NVIDIA's hosted AI models for text generation, image generation, vision / multimodal tasks, and embedding generation (with AI Client 1.4+).
+This plugin integrates NVIDIA's NIM (NVIDIA Inference Microservices) with the WordPress AI Client, enabling your site to use NVIDIA's hosted AI models for text generation, image generation, vision / multimodal tasks, and embedding generation (AI Client 1.4+; bundled with WordPress 7.2+).
 
 **Features:**
 
 * Text generation with NVIDIA NIM models, including function/tool calling and JSON structured output
-* Image generation with diffusion models such as DiffusionGemma
+* Image generation with FLUX 3 Image Klein through NVIDIA's GenAI API
 * Vision / multimodal model support — models that accept images alongside text prompts
 * Embedding generation with AI Client 1.4+ — text embeddings for semantic search, retrieval, and clustering
 * Admin settings page to choose default text and image generation models (**Settings > NVIDIA AI Connector**)
-* Dynamic model discovery — available models are fetched from the NVIDIA NIM API and classified by capability
+* Dynamic model discovery — text, vision, and embedding models are fetched from the NVIDIA NIM API and classified by capability, with FLUX 3 Image Klein added as a built-in image model
 * Automatic provider registration with the AI Client
 
-Models from NVIDIA, Meta, Google, Mistral AI, Microsoft, DeepSeek, Moonshot AI, and other providers are discovered and categorized automatically. Many models include free API endpoints for testing and development.
+Models from NVIDIA, Black Forest Labs, Google, Mistral AI, MiniMax, Moonshot AI, Poolside, StepFun, Thinking Machines, Z.ai, Snowflake, and other providers are supported and categorized automatically. Many models include free API endpoints for testing and development.
 
 **Requirements:**
 
 * PHP 7.4 or higher
-* WordPress 6.9 or higher with the [wordpress/php-ai-client](https://github.com/wordpress/php-ai-client) plugin installed and activated, or WordPress 7.0 or higher, which bundles the AI Client SDK
+* WordPress 6.9 or higher with the [wordpress/php-ai-client](https://github.com/wordpress/php-ai-client) plugin installed and activated, or WordPress 7.0 or higher, which bundles the AI Client SDK (WordPress 7.2 bundles AI Client 1.5.1)
 * NVIDIA API key — set via the `NVIDIA_API_KEY` environment variable or PHP constant
 
-**Embedding requirements:** Embedding generation requires AI Client 1.4 or higher. WordPress 7.0 and 7.1 bundle AI Client SDK 1.3.1, which does not include embedding support, so embedding models are unavailable on those versions.
+**Embedding requirements:** Embedding generation requires AI Client 1.4 or higher. WordPress 7.2 bundles AI Client 1.5.1 and supports embeddings natively. WordPress 7.0 and 7.1 bundle AI Client SDK 1.3.1, which does not include embedding support, so embedding models are unavailable on those versions.
 
 == Supported Models ==
 
-Models are dynamically discovered from the NVIDIA NIM API and classified by capability using explicit allowlists. The following categories are available:
+Models are discovered from the NVIDIA NIM API and classified by capability using explicit allowlists, with FLUX 3 Image Klein added as a built-in image model. The following categories are available:
 
-* **Text Generation** — Chat and text completion models including NVIDIA Nemotron 3 and 3.5, Meta Llama, Google Gemma 3 and 4, Mistral Large 4, Moonshot Kimi K2.6, Muse Glimmer, Step 5, GLM 5.3, and others. Includes function/tool calling and JSON structured output support.
-* **Vision / Multimodal** — Models accepting image inputs alongside text prompts, including NVIDIA Nemotron 3 and 3.5 vision-language models, Google Gemma 3 and 4, Moonshot Kimi K2.6, Muse Glimmer, Step 5, Mistral Large 4, GLM 5.3, NVIDIA NeVA, NVIDIA VILA, and others.
-* **Image Generation** — Diffusion-based image generation models, including DiffusionGemma.
-* **Embedding** — Embedding models implemented with AI Client 1.4+, including Nemotron 3.5 Embed, NVCLIP, NV-EmbedQA, Arctic Embed, and others. This version sends text inputs to embedding models. Embedding generation is unavailable on WordPress 7.0 and 7.1, which bundle AI Client 1.3.1.
+* **Text Generation** — Chat and text completion models including NVIDIA Nemotron 3 Ultra and 3.5, Mistral Large 4, Poolside Laguna, BigCode StarCoder2, and others. Includes function/tool calling and JSON structured output support.
+* **Vision / Multimodal** — Models accepting image inputs alongside text prompts, including NVIDIA Nemotron 3.5 Super VL, NVIDIA Cosmos Reason2, Google Gemma 3, Moonshot Kimi K3.1 Pro, Thinking Machines Inkling 2 Mini and Small, Mistral Large 4, Step 5, GLM 5.3, and others.
+* **Image Generation** — FLUX 3 Image Klein through NVIDIA's GenAI API (`/v1/genai`).
+* **Embedding** — Embedding models implemented with AI Client 1.4+, including Nemotron 3.5 Embed, NVCLIP, NV-EmbedQA, Arctic Embed, and others. This version sends text inputs to embedding models. Embedding generation is available on WordPress 7.2+ (AI Client 1.5.1) or with AI Client 1.4+ standalone. It is unavailable on WordPress 7.0 and 7.1, which bundle AI Client 1.3.1.
 
-For the current full model catalog, visit the [NVIDIA NIM API](https://integrate.api.nvidia.com/v1/models) directly. Free API endpoints are available for many models.
+For the current text, vision, and embedding model catalog, visit the [NVIDIA NIM API](https://integrate.api.nvidia.com/v1/models) directly. The built-in FLUX 3 image model is not part of that catalog. Free API endpoints are available for many models.
 
 == Installation ==
 
@@ -60,7 +60,7 @@ For the current full model catalog, visit the [NVIDIA NIM API](https://integrate
 
 = How do I set default text or image generation models? =
 
-After activation, visit **Settings > NVIDIA AI Connector** to choose your preferred default models from the dynamically fetched model list. These defaults are used when no specific model is requested.
+After activation, visit **Settings > NVIDIA AI Connector** to choose your preferred default models from the available model list. The list combines NVIDIA's dynamically fetched catalog with the built-in FLUX 3 Image Klein image model. These defaults are used when no specific model is requested.
 
 = How do I get an NVIDIA API key? =
 
@@ -72,11 +72,20 @@ On WordPress 6.9, the [wordpress/php-ai-client](https://github.com/wordpress/php
 
 == Privacy ==
 
-This plugin sends data to the NVIDIA NIM API (https://integrate.api.nvidia.com) when generating text, images, or embeddings. The data sent is limited to the user's prompt text, image data for multimodal requests, embedding input text, and API key, and is used solely to fulfill the generation request. No data is collected, stored, or transmitted to any other third party.
+This plugin sends data to the NVIDIA APIs (https://integrate.api.nvidia.com for text and embeddings, and https://ai.api.nvidia.com for image generation) when generating text, images, or embeddings. The data sent is limited to the user's prompt text, image data for multimodal requests, embedding input text, and API key, and is used solely to fulfill the generation request. No data is collected, stored, or transmitted to any other third party.
 
 This plugin does not use cookies, tracking, or analytics. It stores no personal data on your server. In accordance with GDPR and UK GDPR requirements, no user consent is needed for privacy compliance — all data processing is limited to API request fulfillment with no storage or sharing of personal information.
 
 == Changelog ==
+
+= 1.5.0 =
+
+* Refresh the NVIDIA model catalog (2026-12-10): keep the 33 models still served by /v1/models, remove 56 end-of-life models, and add five new models
+* Change the default text model to nvidia/nemotron-3-ultra-550b-a55b, with an idempotent migration from nvidia/nemotron-3-super-120b-a12b and nvidia/llama-3.3-nemotron-super-49b-v1
+* Replace the retired Images API with NVIDIA's FLUX 3 GenAI API for image generation; add black-forest-labs/flux-3-image-klein as the default image model and migrate saved DiffusionGemma selections
+* Image generation now returns one JPEG per request, supports 1:1 (1024x1024), 3:2 (1248x832), and 2:3 (832x1248) sizes, and accepts optional steps (1-50) and cfg_scale (1-20) custom options
+* Add WordPress 7.2 support; WordPress 7.2 bundles AI Client 1.5.1, so embedding generation is available natively
+* Run the legacy default model migration on init so end-of-life defaults no longer linger until an admin visit
 
 = 1.4.0 =
 

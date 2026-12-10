@@ -6,7 +6,7 @@
  * Description: Forgeia AI Provider for NVIDIA for the WordPress AI Client.
  * Requires at least: 6.9
  * Requires PHP: 7.4
- * Version: 1.4.0
+ * Version: 1.5.0
  * Author: Alireza Arjvand
  * Author URI: https://github.com/arjvand
  * License: GPL-2.0-or-later
@@ -69,5 +69,6 @@ function register_admin_hooks(): void {
 	add_action( 'admin_enqueue_scripts', array( NvidiaSettingsPage::class, 'enqueueAssets' ) );
 }
 
+add_action( 'init', array( NvidiaProviderSettings::class, 'migrate' ), 4 );
 add_action( 'init', __NAMESPACE__ . '\\register_provider', 5 );
 add_action( 'init', __NAMESPACE__ . '\\register_admin_hooks', 6 );

@@ -33,108 +33,67 @@ class NvidiaModelMetadataDirectory extends AbstractOpenAiCompatibleModelMetadata
 	/**
 	 * Image generation model allowlist.
 	 *
-	 * Derived from /v1/models fetch on 2026-11-07.
+	 * Derived from /v1/models fetch on 2026-12-10.
+	 *
+	 * FLUX 3 image generation is served by the GenAI API and is not returned by
+	 * the /v1/models endpoint, so it is appended separately in the metadata
+	 * parser.
 	 *
 	 * @since 1.1.0
 	 *
 	 * @var list<string>
 	 */
 	private const IMAGE_GENERATION_MODELS = array(
-		'google/diffusiongemma-26b-a4b-it',
+		'black-forest-labs/flux-3-image-klein',
 	);
 
 	/**
 	 * Multimodal text generation model allowlist (accept image input).
 	 *
-	 * Derived from /v1/models fetch on 2026-11-07.
+	 * Derived from /v1/models fetch on 2026-12-10.
 	 *
 	 * @since 1.1.0
 	 *
 	 * @var list<string>
 	 */
 	private const MULTIMODAL_TEXT_MODELS = array(
-		'adept/fuyu-8b',
-		'deepseek-ai/deepseek-v4.1-flash',
-		'google/deplot',
 		'google/gemma-3-12b-it',
 		'google/gemma-3-4b-it',
-		'google/gemma-4-31b-it',
-		'meta/llama-3.2-90b-vision-instruct',
-		'meta/muse-glimmer-30b',
-		'microsoft/kosmos-2',
-		'microsoft/phi-3-vision-128k-instruct',
 		'minimaxai/minimax-m3.1-flash',
 		'mistralai/mistral-large-4-1t-a52b',
-		'moonshotai/kimi-k2.6',
+		'moonshotai/kimi-k3.1-pro',
 		'nvidia/cosmos-reason2-8b',
 		'nvidia/ising-calibration-1.5-31b',
 		'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
 		'nvidia/nemotron-3.5-super-vl-120b-a12b',
-		'nvidia/neva-22b',
-		'nvidia/vila',
 		'stepfun-ai/step-5-preview',
+		'thinkingmachines/inkling-2-mini',
+		'thinkingmachines/inkling-2-small',
 		'z-ai/glm-5.3-flash',
 	);
 
 	/**
 	 * Text generation model allowlist (text-only chat completion).
 	 *
-	 * Derived from /v1/models fetch on 2026-11-07.
+	 * Derived from /v1/models fetch on 2026-12-10.
 	 *
 	 * @since 1.1.0
 	 *
 	 * @var list<string>
 	 */
 	private const TEXT_GENERATION_MODELS = array(
-		'01-ai/yi-large',
-		'ai21labs/jamba-1.5-large-instruct',
-		'aisingapore/sea-lion-7b-instruct',
 		'bigcode/starcoder2-15b',
-		'databricks/dbrx-instruct',
-		'deepseek-ai/deepseek-coder-6.7b-instruct',
-		'google/codegemma-1.1-7b',
-		'google/codegemma-7b',
-		'google/gemma-2b',
-		'google/recurrentgemma-2b',
-		'ibm/granite-3.0-3b-a800m-instruct',
-		'ibm/granite-3.0-8b-instruct',
-		'ibm/granite-34b-code-instruct',
-		'ibm/granite-8b-code-instruct',
-		'meta/codellama-70b',
-		'meta/llama2-70b',
-		'microsoft/phi-3.5-moe-instruct',
-		'mistralai/codestral-22b-instruct-v0.1',
-		'mistralai/mistral-7b-instruct-v0.3',
-		'mistralai/mistral-large',
-		'mistralai/mistral-large-2-instruct',
-		'mistralai/mixtral-8x22b-v0.1',
-		'nv-mistralai/mistral-nemo-12b-instruct',
-		'nvidia/llama-3.1-nemotron-51b-instruct',
-		'nvidia/llama-3.1-nemotron-70b-instruct',
-		'nvidia/llama-3.1-nemotron-ultra-253b-v1',
-		'nvidia/llama3-chatqa-1.5-70b',
-		'nvidia/mistral-nemo-minitron-8b-8k-instruct',
-		'nvidia/nemotron-3-super-120b-a12b',
 		'nvidia/nemotron-3-ultra-550b-a55b',
 		'nvidia/nemotron-3.5-bolt-e4b',
 		'nvidia/nemotron-3.5-lightning-30b-a3b',
-		'nvidia/nemotron-4-340b-instruct',
-		'nvidia/nemotron-nano-3-30b-a3b',
-		'nvidia/riva-translate-4b-instruct',
 		'nvidia/riva-translate-4b-instruct-v2',
-		'openai/gpt-oss-20b',
 		'poolside/laguna-xs-2.1',
-		'writer/palmyra-creative-122b',
-		'writer/palmyra-fin-70b-32k',
-		'writer/palmyra-med-70b',
-		'writer/palmyra-med-70b-32k',
-		'zyphra/zamba2-7b-instruct',
 	);
 
 	/**
 	 * Embedding model allowlist.
 	 *
-	 * Derived from /v1/models fetch on 2026-11-07.
+	 * Derived from /v1/models fetch on 2026-12-10.
 	 *
 	 * @since 1.1.0
 	 *
@@ -144,8 +103,6 @@ class NvidiaModelMetadataDirectory extends AbstractOpenAiCompatibleModelMetadata
 		'nvidia/embed-qa-4',
 		'nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1',
 		'nvidia/llama-3.2-nv-embedqa-1b-v1',
-		'nvidia/llama-nemotron-embed-vl-1b-v2',
-		'nvidia/nemotron-3-embed-1b',
 		'nvidia/nemotron-3.5-embed-1b',
 		'nvidia/nemotron-3.5-embed-8b',
 		'nvidia/nv-embedqa-mistral-7b-v2',
@@ -156,22 +113,19 @@ class NvidiaModelMetadataDirectory extends AbstractOpenAiCompatibleModelMetadata
 	/**
 	 * Unsupported model allowlist (no SDK abstraction).
 	 *
-	 * Derived from /v1/models fetch on 2026-11-07.
+	 * Derived from /v1/models fetch on 2026-12-10.
 	 *
 	 * @since 1.1.0
 	 *
 	 * @var list<string>
 	 */
 	private const UNSUPPORTED_MODELS = array(
-		'meta/llama-guard-4-12b',
+		'fastino/gliner2-pii',
 		'nvidia/ai-synthetic-video-detector',
-		'nvidia/llama-3.1-nemoguard-8b-content-safety',
 		'nvidia/llama-3.1-nemoguard-8b-topic-control',
 		'nvidia/llama-3.1-nemotron-safety-guard-8b-v3',
 		'nvidia/nemotron-3.5-content-safety',
-		'nvidia/nemotron-4-340b-reward',
-		'nvidia/nemotron-parse',
-		'nvidia/nemotron-parse-2.0',
+		'perplexity-ai/pplx-decider-v1.3',
 	);
 
 	/**
@@ -207,6 +161,25 @@ class NvidiaModelMetadataDirectory extends AbstractOpenAiCompatibleModelMetadata
 			$modelMetadata = $this->createModelMetadata( $modelData['id'] );
 			if ( null !== $modelMetadata ) {
 				$models[] = $modelMetadata;
+			}
+		}
+
+		/*
+		 * Image generation models are served by the GenAI API and are not
+		 * returned by the /v1/models endpoint, so append them explicitly unless
+		 * the API already included them.
+		 */
+		$seen = array();
+		foreach ( $models as $model ) {
+			$seen[ $model->getId() ] = true;
+		}
+		foreach ( self::IMAGE_GENERATION_MODELS as $modelId ) {
+			if ( isset( $seen[ $modelId ] ) ) {
+				continue;
+			}
+			$metadata = $this->createModelMetadata( $modelId );
+			if ( null !== $metadata ) {
+				$models[] = $metadata;
 			}
 		}
 
@@ -388,8 +361,7 @@ class NvidiaModelMetadataDirectory extends AbstractOpenAiCompatibleModelMetadata
 		return array(
 			new SupportedOption( OptionEnum::inputModalities(), array( array( ModalityEnum::text() ) ) ),
 			new SupportedOption( OptionEnum::outputModalities(), array( array( ModalityEnum::image() ) ) ),
-			new SupportedOption( OptionEnum::candidateCount() ),
-			new SupportedOption( OptionEnum::outputMimeType(), array( 'image/png', 'image/jpeg' ) ),
+			new SupportedOption( OptionEnum::outputMimeType(), array( 'image/jpeg' ) ),
 			new SupportedOption(
 				OptionEnum::outputMediaOrientation(),
 				array(

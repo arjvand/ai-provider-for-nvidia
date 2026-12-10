@@ -38,6 +38,20 @@ class NvidiaProvider extends AbstractApiProvider {
 	}
 
 	/**
+	 * Returns a URL for the NVIDIA GenAI API.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string $path Optional path relative to the GenAI API base URL.
+	 * @return string The full GenAI API URL.
+	 */
+	public static function genAiUrl( string $path = '' ): string {
+		$base = 'https://ai.api.nvidia.com/v1/genai';
+
+		return '' === $path ? $base : $base . '/' . ltrim( $path, '/' );
+	}
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @since 1.0.0
@@ -92,9 +106,9 @@ class NvidiaProvider extends AbstractApiProvider {
 			// For WordPress, we should translate the description.
 			if ( function_exists( '__' ) ) {
                 // phpcs:ignore Generic.Files.LineLength.TooLong
-				$providerMetadataArgs[] = __( 'Text and image generation with NVIDIA NIM models.', 'forgeia-ai-provider-for-nvidia' );
+				$providerMetadataArgs[] = __( 'Text, image, vision, and embedding generation with NVIDIA NIM models.', 'forgeia-ai-provider-for-nvidia' );
 			} else {
-				$providerMetadataArgs[] = 'Text and image generation with NVIDIA NIM models.';
+				$providerMetadataArgs[] = 'Text, image, vision, and embedding generation with NVIDIA NIM models.';
 			}
 		}
 		// Provider logoPath support was added in 1.3.0.
